@@ -1,0 +1,67 @@
+/* ============================================================
+   COMPACT UI OVERRIDES
+   Loaded after app.css and layout inline styles.
+   Standardizes spacing, card/input/table sizing across all roles.
+   Does not alter functionality, only presentation.
+   ============================================================ */
+
+/* ---- Content area (desktop) ---- */
+@media (min-width: 993px) {
+    .content-area { padding: 20px 24px; }
+}
+
+/* ---- Cards ---- */
+.dashboard-card { padding: 16px; border-radius: 10px; }
+.fms-panel { padding: 16px 18px; border-radius: 10px; margin-bottom: 14px; }
+.fms-stat { padding: 14px 16px; border-radius: 8px; }
+.fms-stat .val { font-size: 1.25rem; }
+.fms-stat-grid { gap: 12px; margin-bottom: 14px; }
+.fms-analytics-grid { gap: 12px; margin-bottom: 14px; }
+.fms-chart-wrap { height: 220px; }
+.fms-donut-wrap { height: 190px; }
+
+/* ---- Page header ---- */
+.page-header { margin-bottom: 16px; }
+.page-header h2 { font-size: 1.4rem; }
+
+/* ---- Tables ---- */
+.table thead th { padding: 9px 12px; }
+.table tbody td { padding: 9px 12px; }
+.fms-table th { padding: 8px 10px; }
+.fms-table td { padding: 8px 10px; }
+
+/* ---- Buttons ---- */
+.btn { min-height: 36px; padding: 0 14px; }
+.btn-sm { min-height: 32px; padding: 0 10px; }
+
+/* ---- Forms ---- */
+.form-control { padding: 8px 11px; }
+textarea.form-control { min-height: 64px; }
+.form-group { margin-bottom: 12px; }
+.modal-body .form-control { padding: 8px 11px; }
+
+/* ---- Modals ---- */
+.modal { border-radius: 10px; }
+
+/* ---- Filter bar ---- */
+.filter-bar { margin-bottom: 14px; }
+
+/* ---- Status badges ---- */
+.status { padding: 2px 9px; }
+
+/* ---- Compact empty states ---- */
+.empty-state { padding: 24px 16px; }
+
+/* ---- Sidebar nav density ---- */
+.sidebar-nav a { min-height: 40px; }
+
+/* ---- Top bar ---- */
+.top-bar { min-height: 60px; }
+
+/* ---- Responsive safety: keep mobile padding tight ---- */
+@media (max-width: 640px) {
+    .content-area { padding: 16px 14px; }
+    .dashboard-card { padding: 14px; }
+    .fms-panel { padding: 14px; }
+    .fms-stat { padding: 12px 14px; }
+}
