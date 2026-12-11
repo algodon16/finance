@@ -122,6 +122,7 @@
                 <a href="{{ route('staff.dashboard') }}" class="{{ request()->routeIs('staff.dashboard') ? 'active' : '' }}">Dashboard</a>
                 <a href="{{ route('staff.budget-requests.create') }}" class="{{ request()->routeIs('staff.budget-requests.create') ? 'active' : '' }}">Request Budget</a>
                 <a href="{{ route('staff.budget-requests.index') }}" class="{{ request()->routeIs('staff.budget-requests.index', 'staff.budget-requests.show', 'staff.budget-requests.edit') ? 'active' : '' }}">My Requests</a>
+                <a href="{{ route('staff.item-breakdowns.index') }}" class="{{ request()->routeIs('staff.item-breakdowns.*') ? 'active' : '' }}">Item Breakdown / Expense Planning</a>
             </nav>
 
             <div class="sidebar-footer">

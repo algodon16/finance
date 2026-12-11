@@ -105,8 +105,9 @@ class DashboardController extends Controller
 
         $budgetUtil = BudgetPlan::select('budget_name', 'allocated_amount', 'utilized_amount')->take(8)->get();
 
-        $fundAlloc = Fund::select('fund_name', 'current_balance')->where('status', 'active')->get();
-        $fundTotal = (float) $fundAlloc->sum('current_balance');
+        $fundAlloc = Fund::select('fund_name', 'initial_balance', 'current_balance', 'reserved_amount')->where('status', 'active')->get();
+        $fundTotalAllocated = (float) $fundAlloc->sum('initial_balance');
+        $fundTotalCurrent = (float) $fundAlloc->sum('current_balance');
 
         return view('admin.fms.dashboard', compact(
             'totalRevenue', 'totalExpenses', 'accountsReceivable', 'accountsPayable',
@@ -116,7 +117,7 @@ class DashboardController extends Controller
             'revenueLabels', 'revenueFullLabels', 'revenueData',
             'expenseLabels', 'expenseFullLabels', 'expenseData',
             'budgetAllocated', 'budgetUsed', 'budgetRemaining', 'budgetPct', 'budgetYearLabel',
-            'fundTotal'
+            'fundTotalAllocated', 'fundTotalCurrent'
         ));
     }
 }

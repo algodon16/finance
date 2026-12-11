@@ -35,22 +35,11 @@ Route::get('/dashboard', function () {
 })->name('dashboard');
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Two-factor OTP challenge (guest with pending session only; never exposes the code)
-Route::get('/otp/email', [\App\Http\Controllers\OtpController::class, 'showEmail'])->name('otp.email');
-Route::post('/otp/email/verify', [\App\Http\Controllers\OtpController::class, 'verifyEmail'])->middleware('throttle:10,1')->name('otp.email.verify');
-Route::post('/otp/email/resend', [\App\Http\Controllers\OtpController::class, 'resendEmail'])->middleware('throttle:5,1')->name('otp.email.resend');
-Route::post('/otp/phone/send', [\App\Http\Controllers\OtpController::class, 'sendPhone'])->middleware('throttle:5,1')->name('otp.phone.send');
-Route::get('/otp/phone', [\App\Http\Controllers\OtpController::class, 'showPhone'])->name('otp.phone');
-Route::post('/otp/phone/verify', [\App\Http\Controllers\OtpController::class, 'verifyPhone'])->middleware('throttle:10,1')->name('otp.phone.verify');
-Route::post('/otp/phone/resend', [\App\Http\Controllers\OtpController::class, 'resendPhone'])->middleware('throttle:5,1')->name('otp.phone.resend');
-Route::post('/otp/back-to-email', [\App\Http\Controllers\OtpController::class, 'backToEmail'])->middleware('throttle:10,1')->name('otp.back-email');
-
-// Authenticated Routes (OTP-verified; session timeout temporarily disabled)
-// To re-enable: add 'session.timeout' back to the middleware list below.
-Route::middleware(['auth', 'otp.verified'])->group(function () {
-
+// Authenticated Routes
+Route::middleware(['auth'])->group(function () {
     // Keeps the session alive while a tab is left open (pinged by layouts via JS).
     Route::get('/keep-alive', fn() => response()->json(['ok' => true]))->name('keep-alive');
 

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 return [
 
@@ -31,4 +31,22 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'revenue_integrations' => [
+        'payment_management' => [
+            'secret' => env('PAYMENT_INTEGRATION_SECRET'),
+        ],
+        'alumni_donation' => [
+            'secret' => env('ALUMNI_DONATION_INTEGRATION_SECRET'),
+        ],
+    ],
+
+    'school_event_integration' => [
+        'secret' => env('SCHOOL_EVENT_INTEGRATION_SECRET'),
+        'token' => env('SCHOOL_EVENT_INTEGRATION_TOKEN'),
+        'webhook_url' => env('SCHOOL_EVENT_WEBHOOK_URL'),
+        'max_attempts' => (int) env('SCHOOL_EVENT_WEBHOOK_MAX_ATTEMPTS', 5),
+    ],
+
 ];
+
+

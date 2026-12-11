@@ -10,6 +10,8 @@ class FinancialRequest extends Model
         'request_number', 'request_type', 'reference_type', 'reference_id',
         'budget_plan_id',
         'source_system', 'source_request_id',
+        'event_id', 'external_budget_reference', 'event_name', 'organizer_name',
+        'event_date', 'item_breakdown_status', 'decision_payload',
         'description', 'amount', 'department', 'request_date', 'prepared_by', 'student_id',
         'metadata', 'supporting_document', 'status', 'admin_decision',
         'admin_remarks', 'decided_by', 'decided_at', 'submitted_at',
@@ -20,7 +22,9 @@ class FinancialRequest extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'metadata' => 'array',
+        'decision_payload' => 'array',
         'request_date' => 'date',
+        'event_date' => 'date',
         'decided_at' => 'datetime',
         'submitted_at' => 'datetime',
         'received_at' => 'datetime',
@@ -155,6 +159,11 @@ class FinancialRequest extends Model
     public function decider()
     {
         return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    public function reviewer()
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function student()

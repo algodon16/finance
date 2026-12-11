@@ -75,7 +75,7 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
-            'sslmode' => 'require',
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
             'options' => extension_loaded('pdo_pgsql') && defined('PDO::PGSQL_SSL_CA') ? array_filter([
                 constant('PDO::PGSQL_SSL_CA') => env('DB_SSL_CA'),
             ]) : [],

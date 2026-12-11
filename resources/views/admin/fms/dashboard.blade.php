@@ -3,12 +3,7 @@
 @section('content')
 <div class="page-header">
     <h2>Admin Dashboard</h2>
-    <span class="status">Financial Overview</span>
 </div>
-
-@if($totalRevenue == 0 && $totalExpenses == 0 && $accountsReceivable == 0)
-    <div class="fms-panel"><p style="margin:0;color:#64748b;">No financial records available.</p></div>
-@endif
 
 <div class="fms-stat-grid">
     <a href="{{ route('admin.revenues.index') }}" class="fms-stat fms-stat-link" aria-label="Total Revenue - Go to Revenue Management">
@@ -53,15 +48,40 @@
 
 <div class="fms-panel">
     <h3>Fund Allocation</h3>
+    <div class="fms-fund-grid">
     @forelse($fundAlloc as $f)
-        @php $pct = ($fundTotal > 0) ? min(100, ((float) $f->current_balance / $fundTotal) * 100) : 0; @endphp
-        <div style="margin-bottom:12px;font-size:0.85rem;">
-            <div style="display:flex;justify-content:space-between;gap:12px;"><span>{{ $f->fund_name }}</span><span><strong>₱{{ number_format($f->current_balance, 2) }}</strong> <span style="color:#64748b;">({{ number_format($pct, 1) }}%)</span></span></div>
-            <div class="fms-bar"><span style="width:{{ $pct }}%"></span></div>
+        @php
+            $allocated = (float) $f->initial_balance;
+            $used = (float) $f->used_amount;
+            $remaining = $allocated - $used;
+            $allocPct = $fundTotalAllocated > 0 ? round(($allocated / $fundTotalAllocated) * 100, 1) : 0;
+            $utilPct = $allocated > 0 ? round(($used / $allocated) * 100, 1) : 0;
+            $utilColor = $utilPct >= 100 ? 'st-red' : ($utilPct >= 85 ? 'st-amber' : ($utilPct >= 70 ? 'st-green' : 'st-blue'));
+        @endphp
+        <div class="fms-fund-card {{ $utilColor }}">
+            <div class="fms-fund-header">
+                <span class="fms-fund-name">{{ $f->fund_name }}</span>
+                <span class="fms-fund-alloc-pct">{{ number_format($allocPct, 1) }}%</span>
+            </div>
+            <p class="fms-fund-allocated">₱{{ number_format($allocated, 2) }}</p>
+            <div class="fms-fund-details">
+                <span class="fms-fund-label">Used Budget</span>
+                <span class="fms-fund-value">₱{{ number_format($used, 2) }}</span>
+            </div>
+            <div class="fms-fund-details">
+                <span class="fms-fund-label">Remaining Balance</span>
+                <span class="fms-fund-value">₱{{ number_format($remaining, 2) }}</span>
+            </div>
+            <div class="fms-fund-util">
+                <span class="fms-fund-util-label">Utilization</span>
+                <span class="fms-fund-util-pct">{{ number_format($utilPct, 1) }}%</span>
+            </div>
+            <div class="fms-fund-bar"><span style="width:{{ min(100, $utilPct) }}%"></span></div>
         </div>
     @empty
-        <p style="color:#64748b;">No financial records available.</p>
+        <div style="color:#64748b; font-size:0.875rem;">No active funds available.</div>
     @endforelse
+    </div>
 </div>
 
 <div class="fms-panel">
@@ -79,7 +99,6 @@
                 <td><span class="status {{ $p->status === 'approved' || $p->status === 'verified' ? 'st-green' : ($p->status === 'rejected' ? 'st-red' : 'st-amber') }}">{{ ucfirst($p->status) }}</span></td>
             </tr>
         @empty
-            <tr><td colspan="5" style="color:#64748b;">No financial records available.</td></tr>
         @endforelse
         </tbody>
     </table>

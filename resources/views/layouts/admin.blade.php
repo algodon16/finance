@@ -7,7 +7,7 @@
     <title>@yield('title', 'Admin Dashboard')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>
-        .fms-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        .fms-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 20px; }
         .fms-stat { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 18px 20px; border-left: 4px solid #1a56db; }
         a.fms-stat-link { display: block; color: inherit; text-decoration: none; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
         a.fms-stat-link:hover { background: #f8fafc; border-color: #cbd5e1; border-left-color: #1a56db; box-shadow: 0 4px 12px rgba(15, 42, 90, 0.08); transform: translateY(-1px); text-decoration: none; color: inherit; }
@@ -88,7 +88,7 @@
             .app-container.sidebar-collapsed .main-content { margin-left: 0 !important; }
             .app-container.sidebar-collapsed .sidebar > * { opacity: 0; pointer-events: none; }
         }
-        @media (max-width: 1100px) { .fms-stat-grid { grid-template-columns: repeat(2, 1fr); } .fms-two { grid-template-columns: 1fr; } .fms-analytics-grid { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 1100px) { .fms-stat-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } .fms-two { grid-template-columns: 1fr; } .fms-analytics-grid { grid-template-columns: 1fr 1fr; } }
         @media (max-width: 900px) {
             .admin-top-bar { flex-wrap: wrap; row-gap: 10px; }
             .admin-datetime { order: 3; flex: 1 1 100%; justify-content: flex-start; overflow-x: auto; }
@@ -104,7 +104,7 @@
         }
         @media print { .sidebar, .top-bar, .no-print { display: none !important; } .main-content { margin-left: 0 !important; } }
     </style>
-    <link rel="stylesheet" href="{{ asset('css/compact.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/compact.css') }}?v=2">
 </head>
 <body>
     <div class="app-container">
@@ -127,7 +127,7 @@
                 <a href="{{ route('admin.receivables.index') }}" class="{{ request()->routeIs('admin.receivables.*') ? 'active' : '' }}">Accounts Receivable Management</a>
                 <a href="{{ route('admin.funds.index') }}" class="{{ request()->routeIs('admin.funds.*') ? 'active' : '' }}">Fund Management and Allocation</a>
                 <a href="{{ route('admin.procurement.index') }}" class="{{ request()->routeIs('admin.procurement.*') ? 'active' : '' }}">Procurement and Financial Requests</a>
-                <a href="{{ route('admin.financial-requests.index') }}" class="{{ request()->routeIs('admin.financial-requests.*') ? 'active' : '' }}">Financial Requests Inbox</a>
+                <a href="{{ route('admin.financial-requests.index') }}" class="{{ request()->routeIs('admin.financial-requests.index') || request()->routeIs('admin.financial-requests.show') ? 'active' : '' }}">Financial Requests</a>
                 <a href="{{ route('admin.assets.index') }}" class="{{ request()->routeIs('admin.assets.*') ? 'active' : '' }}">Asset and Depreciation Management</a>
                 <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">Financial Reporting and Compliance</a>
                 <a href="{{ route('admin.audit.index') }}" class="{{ request()->routeIs('admin.audit.*') ? 'active' : '' }}">Security and Audit Trail</a>

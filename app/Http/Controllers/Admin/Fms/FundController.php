@@ -39,14 +39,18 @@ class FundController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
+            'fund_code' => 'nullable|string|max:50|unique:funds,fund_code',
             'fund_name' => 'required|string|max:255|unique:funds,fund_name',
-            'fund_source' => 'nullable|string|max:255',
-            'fund_type' => 'required|in:general,academic,scholarship,department,campus,emergency,special',
-            'initial_balance' => 'required|numeric|min:0|max:999999999999.99',
+            'fund_source' => 'required|string|max:255',
+            'restriction_type' => 'required|in:restricted,unrestricted',
+            'responsible_department' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:5000',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive,archived',
         ]);
-        $data['current_balance'] = $data['initial_balance'];
+
+        $data['fund_code'] = $data['fund_code'] ?: 'FUND-' . strtoupper(uniqid());
+        $data['initial_balance'] = 0;
+        $data['current_balance'] = 0;
         $data['reserved_amount'] = 0;
         $data['created_by'] = auth()->id();
         $fund = DB::transaction(function () use ($data) {
@@ -65,14 +69,57 @@ class FundController extends Controller
 
     public function show(Fund $fund)
     {
-        $fund->load(['transactions' => fn($q) => $q->latest()]);
+        $fund->load([
+            'transactions' => fn($q) => $q->latest(),
+            'allocations.budgetPlan',
+        ]);
+
+        $outflowSum = (float) $fund->transactions->where('transaction_type', 'outflow')->sum('amount');
+        $reservationSum = (float) $fund->transactions->where('transaction_type', 'reservation')->sum('amount');
+        $inflowSum = (float) $fund->transactions->where('transaction_type', 'inflow')->sum('amount');
+
+        $usedAmount = $outflowSum;
+        $committedAmount = $reservationSum;
+        $remainingBalance = (float) $fund->current_balance - (float) $fund->reserved_amount;
+
+        // Utilization %: use initial balance as denominator when available
+        $initialBalance = (float) $fund->initial_balance;
+        $utilizationPct = $initialBalance > 0 ? round(($usedAmount / $initialBalance) * 100, 1) : 0.0;
+        if ($utilizationPct > 100) $utilizationPct = 100.0;
+        $utilColor = $utilizationPct >= 90 ? 'st-red' : ($utilizationPct >= 70 ? 'st-amber' : ($utilizationPct >= 40 ? 'st-green' : 'st-blue'));
+
+        // Linked approved budgets via allocations
+        $linkedBudgets = $fund->allocations->filter(function ($a) {
+            $b = $a->budgetPlan;
+            return $b && in_array($b->status, ['approved', 'active'], true);
+        })->map(function ($a) {
+            $b = $a->budgetPlan;
+            return [
+                'id' => $b->id,
+                'name' => $b->budget_name,
+                'department' => $b->department,
+                'allocated' => (float) $a->amount,
+                'utilized' => (float) $b->utilized_amount,
+                'remaining' => (float) $b->remaining_amount,
+                'util_rate' => $b->utilization_rate,
+                'status' => $b->status,
+            ];
+        })->values();
+
         $totals = [
-            'initial' => (float) $fund->initial_balance,
+            'initial' => $initialBalance,
             'current' => (float) $fund->current_balance,
             'reserved' => (float) $fund->reserved_amount,
-            'available' => (float) $fund->available_amount,
+            'available' => $remainingBalance,
+            'used' => $usedAmount,
+            'committed' => $committedAmount,
+            'utilization_pct' => $utilizationPct,
+            'inflow_sum' => $inflowSum,
+            'outflow_sum' => $outflowSum,
+            'linked_budgets' => $linkedBudgets,
         ];
-        return view('admin.fms.funds.show', compact('fund', 'totals'));
+
+        return view('admin.fms.funds.show', compact('fund', 'totals', 'utilColor'));
     }
 
     public function edit(Fund $fund)
@@ -83,11 +130,13 @@ class FundController extends Controller
     public function update(Request $request, Fund $fund)
     {
         $data = $request->validate([
+            'fund_code' => 'nullable|string|max:50|unique:funds,fund_code,'.$fund->id,
             'fund_name' => 'required|string|max:255|unique:funds,fund_name,'.$fund->id,
-            'fund_source' => 'nullable|string|max:255',
-            'fund_type' => 'required|in:general,academic,scholarship,department,campus,emergency,special',
+            'fund_source' => 'required|string|max:255',
+            'restriction_type' => 'required|in:restricted,unrestricted',
+            'responsible_department' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:5000',
-            'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive,archived',
         ]);
         $old = $fund->toArray();
         $fund->update($data);
@@ -108,13 +157,20 @@ class FundController extends Controller
     public function transaction(Request $request, Fund $fund)
     {
         $data = $request->validate([
-            'transaction_type' => 'required|in:inflow,outflow,reservation,release',
+            'transaction_type' => 'required|in:inflow,outflow',
             'amount' => 'required|numeric|min:0.01|max:999999999999.99',
             'transaction_date' => 'required|date|before_or_equal:today',
-            'reference_number' => 'nullable|string|max:100',
+            'reference_number' => 'required|string|max:100|unique:fund_transactions,reference_number',
             'description' => 'nullable|string|max:2000',
+            'supporting_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ]);
-        DB::transaction(function () use ($fund, $data) {
+
+        $documentPath = null;
+        if ($request->hasFile('supporting_document')) {
+            $documentPath = $request->file('supporting_document')->store('fund_transactions', 'public');
+        }
+
+        DB::transaction(function () use ($fund, $data, $documentPath) {
             $fund->lockForUpdate()->first();
             switch ($data['transaction_type']) {
                 case 'inflow':
@@ -124,16 +180,12 @@ class FundController extends Controller
                     abort_if((float) $fund->current_balance - (float) $fund->reserved_amount < (float) $data['amount'], 422, 'Insufficient available balance.');
                     $fund->decrement('current_balance', $data['amount']);
                     break;
-                case 'reservation':
-                    abort_if((float) $fund->current_balance - (float) $fund->reserved_amount < (float) $data['amount'], 422, 'Insufficient available balance.');
-                    $fund->increment('reserved_amount', $data['amount']);
-                    break;
-                case 'release':
-                    abort_if((float) $fund->reserved_amount < (float) $data['amount'], 422, 'Release exceeds reserved amount.');
-                    $fund->decrement('reserved_amount', $data['amount']);
-                    break;
             }
-            FundTransaction::create($data + ['fund_id' => $fund->id, 'created_by' => auth()->id()]);
+            FundTransaction::create(array_merge($data, [
+                'fund_id' => $fund->id,
+                'supporting_document' => $documentPath,
+                'created_by' => auth()->id(),
+            ]));
         });
         AuditService::log('fund_transaction', 'funds', (string) $fund->id, null, null, "Admin ".auth()->user()->name." posted {$data['transaction_type']} of P".number_format($data['amount'], 2)." to Fund #{$fund->fund_name}.");
         return back()->with('success', 'Fund transaction posted.');

@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 class Fund extends Model
 {
     protected $fillable = [
-        'fund_name', 'fund_source', 'fund_type', 'initial_balance',
-        'current_balance', 'reserved_amount', 'description', 'status', 'created_by',
+        'fund_code', 'fund_name', 'fund_source', 'restriction_type', 'responsible_department',
+        'fund_type', 'initial_balance', 'current_balance', 'reserved_amount', 'description', 'status', 'created_by',
     ];
 
     protected $casts = [

@@ -7,10 +7,10 @@
 </div>
 
 <div class="fms-stat-grid">
-    <div class="fms-stat"><h4>Total Initial</h4><p class="val">P{{ number_format($totals['initial'], 2) }}</p></div>
-    <div class="fms-stat"><h4>Total Current</h4><p class="val">P{{ number_format($totals['current'], 2) }}</p></div>
-    <div class="fms-stat"><h4>Total Reserved</h4><p class="val">P{{ number_format($totals['reserved'], 2) }}</p></div>
-    <div class="fms-stat"><h4>Available</h4><p class="val">P{{ number_format($totals['available'], 2) }}</p></div>
+    <div class="fms-stat"><h4>Total Initial</h4><p class="val">₱{{ number_format($totals['initial'], 2) }}</p></div>
+    <div class="fms-stat"><h4>Total Current</h4><p class="val">₱{{ number_format($totals['current'], 2) }}</p></div>
+    <div class="fms-stat"><h4>Total Reserved</h4><p class="val">₱{{ number_format($totals['reserved'], 2) }}</p></div>
+    <div class="fms-stat"><h4>Available</h4><p class="val">₱{{ number_format($totals['available'], 2) }}</p></div>
 </div>
 
 <div class="fms-panel no-print">
@@ -42,10 +42,10 @@
             <tr>
                 <td><a href="{{ route('admin.funds.show', $f) }}">{{ $f->fund_name }}</a></td>
                 <td>{{ ucfirst($f->fund_type) }}</td><td>{{ $f->fund_source ?? '—' }}</td>
-                <td style="text-align:right;">P{{ number_format($f->initial_balance, 2) }}</td>
-                <td style="text-align:right;">P{{ number_format($f->current_balance, 2) }}</td>
-                <td style="text-align:right;">P{{ number_format($f->reserved_amount, 2) }}</td>
-                <td style="text-align:right;">P{{ number_format($f->available_amount, 2) }}</td>
+                <td style="text-align:right;">₱{{ number_format($f->initial_balance, 2) }}</td>
+                <td style="text-align:right;">₱{{ number_format($f->current_balance, 2) }}</td>
+                <td style="text-align:right;">₱{{ number_format($f->reserved_amount, 2) }}</td>
+                <td style="text-align:right;">₱{{ number_format($f->available_amount, 2) }}</td>
                 <td><span class="status {{ $f->status === 'active' ? 'st-green' : 'st-gray' }}">{{ ucfirst($f->status) }}</span></td>
                 <td><div class="fms-actions"><a class="btn btn-sm btn-secondary" href="{{ route('admin.funds.show', $f) }}">View</a><a class="btn btn-sm btn-secondary" href="{{ route('admin.funds.edit', $f) }}">Edit</a></div></td>
             </tr>

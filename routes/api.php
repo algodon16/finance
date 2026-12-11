@@ -1,13 +1,19 @@
-<?php
+﻿<?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| BCP Financial Management System — RESTful API (admin-only via Sanctum)
+| BCP Financial Management System â€” RESTful API (admin-only via Sanctum)
 |--------------------------------------------------------------------------
 */
+
+// External revenue integrations (server-to-server). Secured by per-source HMAC secret + timestamp.
+Route::post('/integrations/revenue/student-payment', [\App\Http\Controllers\Api\RevenueIntegrationController::class, 'studentPayment'])
+    ->name('api.integrations.revenue.student-payment');
+Route::post('/integrations/revenue/alumni-donation', [\App\Http\Controllers\Api\RevenueIntegrationController::class, 'alumniDonation'])
+    ->name('api.integrations.revenue.alumni-donation');
 
 Route::middleware(['auth:sanctum', 'api.fresh'])->get('/user', function (Request $request) {
     return $request->user();
@@ -56,7 +62,7 @@ Route::middleware(['auth:sanctum', 'api.fresh', 'role:admin'])->prefix('fms')->n
     Route::get('/financial-requests', fn() => response()->json(\App\Models\FinancialRequest::with('budgetPlan')->paginate(15)));
     // Integration intake: subsystems POST their original request; the source
     // identity (source_system + source_request_id) is unique so the same
-    // external request can never be imported twice. Nothing is recreated —
+    // external request can never be imported twice. Nothing is recreated â€”
     // the original request ID stays the primary reference.
     Route::post('/financial-requests/receive', function (Request $r) {
         $data = $r->validate([
@@ -115,3 +121,4 @@ Route::middleware(['auth:sanctum', 'api.fresh', 'role:admin'])->prefix('fms')->n
     });
     Route::get('/audit-logs', fn() => response()->json(\App\Models\AuditLog::with('user')->latest()->paginate(20)));
 });
+
