@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Single shared pagination design for all modules.
-        Paginator::defaultView('vendor.pagination.fms');
+        Paginator::defaultView('vendor.pms');
+
+        // Force HTTPS URLs in production behind reverse proxies (Vercel, Cloudflare, Nginx)
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

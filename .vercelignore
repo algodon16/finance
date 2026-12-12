@@ -1,5 +1,4 @@
-/vendor
 /.idea
 /tests
-Homestead.json
-Homestead.yaml
+/Homestead.json
+/Homestead.yaml
