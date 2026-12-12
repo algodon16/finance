@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Single shared pagination design for all modules.
-        Paginator::defaultView('vendor.pms');
+        Paginator::defaultView('vendor.pagination.fms');
 
         // Force HTTPS URLs in production behind reverse proxies (Vercel, Cloudflare, Nginx)
         if ($this->app->environment('production')) {
